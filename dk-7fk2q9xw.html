@@ -1,10 +1,11 @@
 <!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"><title>DK</title></head><body><h1>DK'S TOKENS</h1><div id="app"></div>
 <script type="module">
 import{start,watch,set,esc,cur,rulesBox,itin}from"./core.js";
-let S=[],D=[],P=[],R=[],ui={t:null,pool:[],pick:null,spin:false};
+let S=[],D=[],P=[],R=[],G={},ui={t:null,pool:[],pick:null,spin:false};
 const $=document.getElementById("app"),col=["#ffd23f","#d7263d","#2457c5"];
 function render(){
  if(ui.spin)return;
+ if(!G.gameOn){$.innerHTML=`<div class="card"><h2>LOCKED</h2><p><b>DK's stag games open on Saturday 12th December.</b></p><p>All games must be complete by 8pm or suffer the consequences.</p></div>`;return}
  const dk=P.find(p=>p.dk),c=cur(S),done=D.filter(d=>d.status==="done").length,left=D.length-done,
   pubs=S.filter(s=>s.dares&&!s.done).length,end=new Date();end.setHours(20,0,0,0);
  const m=Math.max(0,Math.round((end-new Date())/60000)),pend=D.find(d=>d.status==="started"||d.status==="refused");
@@ -13,10 +14,10 @@ function render(){
  if(pend)h+=`<div class="card"><h2>${pend.status==="refused"?"REFUSED":"IN PROGRESS"}</h2><p>${esc(pend.text)}</p><p class="small">${pend.status==="refused"?"Admin is setting your penalty.":"Admin approves it once it's done."}</p></div>`;
  else if(ui.pick)h+=`<div class="card"><h2>${ui.pick.tier.toUpperCase()}</h2><p><b>${esc(ui.pick.text)}</b></p><div class="row"><button class="btn r" onclick="go('started')">START</button><button class="btn g" onclick="go('refused')">REFUSE</button></div></div>`;
  else if(ui.t){const n=ui.pool.length;h+=n?`<div class="card"><h2>${ui.t.toUpperCase()}</h2><div class="ptr">▼</div><div id="wh" class="wheel" style="background:conic-gradient(${ui.pool.map((_,i)=>col[i%3]+" "+i*100/n+"% "+(i+1)*100/n+"%").join(",")})"></div><div class="row"><button id="sp" class="btn r" onclick="spin()">SPIN</button><button class="btn g" onclick="back()">BACK</button></div></div>`:`<div class="card"><p>No dares left in this tier.</p><button class="btn g" onclick="back()">BACK</button></div>`}
- else h+=`<div class="card"><h2>PICK A DARE</h2>${c&&c.dares?"":'<p class="small">Dares open at the first pub.</p>'}<div class="row"><button class="btn" ${c&&c.dares?"":"disabled"} onclick="tier('easy')">EASY</button><button class="btn b" ${c&&c.dares?"":"disabled"} onclick="tier('medium')">MEDIUM</button><button class="btn r" ${c&&c.dares?"":"disabled"} onclick="tier('savage')">SAVAGE</button></div></div>`;
+ else h+=`<div class="card"><h2>PICK A DARE</h2>${G.daresOpen?"":'<p class="small">Dares are not open yet.</p>'}<div class="row"><button class="btn" ${G.daresOpen?"":"disabled"} onclick="tier('easy')">EASY</button><button class="btn b" ${G.daresOpen?"":"disabled"} onclick="tier('medium')">MEDIUM</button><button class="btn r" ${G.daresOpen?"":"disabled"} onclick="tier('savage')">SAVAGE</button></div></div>`;
  const rl=R.filter(r=>r.available);
  if(rl.length)h+=`<div class="card"><h2>SWAP FOR RELIEF (-1)</h2><div class="row">${rl.map(r=>r.requested?`<span class="small">${esc(r.name)}: waiting for admin</span>`:`<button class="btn" onclick="req('${r.id}')">${esc(r.name)}</button>`).join("")}</div></div>`;
- $.innerHTML=h+rulesBox(S)+itin(S)}
+ $.innerHTML=h+rulesBox(S)}
 window.tier=t=>{ui.t=t;ui.pool=D.filter(d=>d.tier===t&&d.status==="available");render()};
 window.back=()=>{ui.t=null;render()};
 window.spin=()=>{const n=ui.pool.length,i=Math.floor(Math.random()*n),seg=360/n;ui.spin=true;document.getElementById("sp").disabled=true;
@@ -24,5 +25,5 @@ window.spin=()=>{const n=ui.pool.length,i=Math.floor(Math.random()*n),seg=360/n;
  setTimeout(()=>{ui.spin=false;ui.pick=ui.pool[i];render()},3700)};
 window.go=async st=>{const id=ui.pick.id;ui.t=ui.pick=null;await set("dares/"+id,{status:st})};
 window.req=id=>set("relief/"+id,{requested:true});
-start().then(ok=>{if(!ok)return;watch("stops",x=>{S=x;render()});watch("dares",x=>{D=x;render()});watch("people",x=>{P=x;render()});watch("relief",x=>{R=x;render()});setInterval(render,30000)});
+start().then(ok=>{if(!ok)return;watch("stops",x=>{S=x;render()});watch("dares",x=>{D=x;render()});watch("people",x=>{P=x;render()});watch("relief",x=>{R=x;render()});watch("settings",x=>{G=x.find(y=>y.id==="game")||{};render()});setInterval(render,30000)});
 </script></body></html>
