@@ -12,8 +12,8 @@ button,input,textarea{font:inherit;font-size:16px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.grow{flex:1}
 ul{padding:0;margin:0;list-style:none}li{padding:8px 0;border-bottom:2px dashed #bbb}li:last-child{border:0}
 .done{text-decoration:line-through;color:#757575}.now{background:var(--yel);padding:8px;margin:0 -8px}
-.wheel{width:min(80vw,300px);aspect-ratio:1;border-radius:50%;border:4px solid var(--ink);margin:6px auto;transition:transform 3.6s cubic-bezier(.12,.7,.1,1)}
-.ptr{text-align:center;font-size:28px;line-height:1}
+.wheel{width:min(80vw,300px);margin:0 auto 10px;transition:transform 5s cubic-bezier(.1,.7,.1,1);will-change:transform}.wheel svg{display:block;width:100%;height:auto;overflow:visible}.seg.win{stroke-width:6}.seg.dim{opacity:.3;transition:opacity .3s}
+.ptr{text-align:center;font-size:30px;line-height:1;position:relative;z-index:2;margin-bottom:-14px;transform-origin:50% 40%}.ptr.tick{animation:tick .12s}@keyframes tick{0%{transform:rotate(0)}40%{transform:rotate(-20deg)}100%{transform:rotate(0)}}.pop{animation:pop .35s ease-out}@keyframes pop{0%{transform:scale(.85);opacity:0}100%{transform:scale(1);opacity:1}}
 .err{background:var(--red);color:#fff;padding:10px}.small{font-size:14px;color:#555}
 textarea{width:100%;min-height:120px}
-@media(prefers-reduced-motion:reduce){.wheel{transition:none}}
+@media(prefers-reduced-motion:reduce){.wheel{transition:none}.pop,.ptr.tick{animation:none}}
