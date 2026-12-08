@@ -2,6 +2,6 @@
 <script type="module">
 import{start,watch,rulesBox,itin,board}from"./core.js";
 let S=[],D=[],P=[];
-const render=()=>{const done=D.filter(d=>d.status==="done").length;document.getElementById("app").innerHTML=rulesBox(S)+itin(S)+board(P)+`<div class="card"><h2>DK'S DARES</h2><p><b>${done}</b> of ${D.length} done</p></div>`};
+const render=()=>{const done=D.filter(d=>d.status==="done").length;document.getElementById("app").innerHTML=rulesBox(S,true)+itin(S)+board(P)+`<div class="card"><h2>DK'S DARES</h2><p><b>${done}</b> of ${D.length} done</p></div>`};
 start().then(ok=>{if(!ok)return;watch("stops",x=>{S=x;render()});watch("dares",x=>{D=x;render()});watch("people",x=>{P=x;render()})});
 </script></body></html>
