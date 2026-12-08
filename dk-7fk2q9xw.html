@@ -3,6 +3,14 @@
 import{start,watch,set,add,esc,cur,rulesBox}from"./core.js";
 let S=[],D=[],P=[],R=[],G={},C=[],ui={t:null,pool:[],pick:null,spin:false};
 const $=document.getElementById("app"),col=["#ffd23f","#d7263d","#2457c5"];
+const PAL={easy:["#ffd23f","#fff3b0","#f2b705"],medium:["#2457c5","#7da2ee","#173b8a"],savage:["#d7263d","#1a1a1a","#8f1425"]};
+const TXT={easy:["#1a1a1a","#1a1a1a","#1a1a1a"],medium:["#fff","#1a1a1a","#fff"],savage:["#fff","#fff","#fff"]};
+const pxy=(a,r)=>{const q=a*Math.PI/180;return(r*Math.sin(q)).toFixed(2)+" "+(-r*Math.cos(q)).toFixed(2)};
+function wheel(n,t){const p=PAL[t],seg=360/n;let s='<svg viewBox="-102 -102 204 204">';
+ for(let i=0;i<n;i++){const k=i%2?1:(n%2&&i===n-1&&n>1?2:0),c=p[k],a0=i*seg,a1=(i+1)*seg;
+  s+=n===1?`<circle class="seg" r="98" fill="${c}" stroke="#1a1a1a" stroke-width="2"/>`:`<path class="seg" d="M0 0 L${pxy(a0,98)} A98 98 0 0 1 ${pxy(a1,98)}Z" fill="${c}" stroke="#1a1a1a" stroke-width="2"/>`;
+  s+=`<text transform="rotate(${a0+seg/2}) translate(0,-64)" text-anchor="middle" dominant-baseline="middle" font-family="Press Start 2P,monospace" font-size="${n>10?11:16}" fill="${TXT[t][k]}">?</text>`}
+ return s+'<circle r="98" fill="none" stroke="#1a1a1a" stroke-width="5"/><circle r="12" fill="#1a1a1a"/><circle r="5" fill="#fff"/></svg>'}
 function render(){
  if(ui.spin)return;
  if(!G.gameOn){$.innerHTML=`<div class="card"><h2>LOCKED</h2><p><b>DK's stag games open on Saturday 12th December.</b></p><p>All games must be complete by 8pm or suffer the consequences.</p></div>`;return}
@@ -12,8 +20,8 @@ function render(){
  let h=`<div class="card"><h2>YOUR TOKENS</h2><div class="big">${dk?dk.tokens:"-"}</div><p class="small">Every token left at Tequila Mockingbird is a shot.</p></div>
  <div class="card"><h2>DARES ${done}/${D.length}</h2><p><b>${left}</b> dares left across <b>${pubs}</b> pubs${pubs?" (about "+(left/pubs).toFixed(1)+" a pub)":""}. ${Math.floor(m/60)}h ${m%60}m until the 8pm deadline.</p></div>`;
  if(pend)h+=`<div class="card"><h2>${pend.status==="refused"?"REFUSED":"IN PROGRESS"}</h2><p>${esc(pend.text)}</p><p class="small">${pend.status==="refused"?"Admin is setting your penalty.":"Admin approves it once it's done."}</p></div>`;
- else if(ui.pick)h+=`<div class="card"><h2>${ui.pick.tier.toUpperCase()}</h2><p><b>${esc(ui.pick.text)}</b></p><div class="row"><button class="btn r" onclick="go('started')">START</button><button class="btn g" onclick="go('refused')">REFUSE (PENALTY)</button></div></div>`;
- else if(ui.t){const n=ui.pool.length;h+=n?`<div class="card"><h2>${ui.t.toUpperCase()}</h2><div class="ptr">▼</div><div id="wh" class="wheel" style="background:conic-gradient(${ui.pool.map((_,i)=>col[i%3]+" "+i*100/n+"% "+(i+1)*100/n+"%").join(",")})"></div><div class="row"><button id="sp" class="btn r" onclick="spin()">SPIN</button><button class="btn g" onclick="back()">BACK</button></div></div>`:`<div class="card"><p>No dares left in this tier.</p><button class="btn g" onclick="back()">BACK</button></div>`}
+ else if(ui.pick)h+=`<div class="card pop"><h2>${ui.pick.tier.toUpperCase()}</h2><p><b>${esc(ui.pick.text)}</b></p><div class="row"><button class="btn r" onclick="go('started')">START</button><button class="btn g" onclick="go('refused')">REFUSE (PENALTY)</button></div></div>`;
+ else if(ui.t){const n=ui.pool.length;h+=n?`<div class="card"><h2>${ui.t.toUpperCase()}</h2><div id="pt" class="ptr">▼</div><div id="wh" class="wheel">${wheel(n,ui.t)}</div><div class="row"><button id="sp" class="btn r" onclick="spin()">SPIN</button><button class="btn g" onclick="back()">BACK</button></div></div>`:`<div class="card"><p>No dares left in this tier.</p><button class="btn g" onclick="back()">BACK</button></div>`}
  else h+=`<div class="card"><h2>PICK A DARE</h2>${G.daresOpen?"":'<p class="small">Dares unlock shortly.</p>'}<div class="row"><button class="btn" ${G.daresOpen?"":"disabled"} onclick="tier('easy')">EASY</button><button class="btn b" ${G.daresOpen?"":"disabled"} onclick="tier('medium')">MEDIUM</button><button class="btn r" ${G.daresOpen?"":"disabled"} onclick="tier('savage')">SAVAGE</button></div></div>`;
  const pc=P.filter(p=>!p.dk);
  if(pc.length)h+=`<div class="card"><h2>SPOTTED A RULE BREAK?</h2><div class="row">${pc.map(p=>C.some(c=>c.pid===p.id&&c.status==="pending")?`<span class="small">${esc(p.nick||p.name)}: waiting</span>`:`<button class="btn" onclick="spot('${p.id}')">${esc(p.nick||p.name)}</button>`).join("")}</div></div>`;
@@ -22,9 +30,14 @@ function render(){
  $.innerHTML=h+rulesBox(S)}
 window.tier=t=>{ui.t=t;ui.pool=D.filter(d=>d.tier===t&&d.status==="available");render()};
 window.back=()=>{ui.t=null;render()};
-window.spin=()=>{const n=ui.pool.length,i=Math.floor(Math.random()*n),seg=360/n;ui.spin=true;document.getElementById("sp").disabled=true;
- document.getElementById("wh").style.transform="rotate("+(1800+360-(i+.5)*seg)+"deg)";
- setTimeout(()=>{ui.spin=false;ui.pick=ui.pool[i];render()},3700)};
+window.spin=()=>{const n=ui.pool.length,i=Math.floor(Math.random()*n),seg=360/n,w=document.getElementById("wh"),pt=document.getElementById("pt"),rm=matchMedia("(prefers-reduced-motion:reduce)").matches,
+ deg=2160+360-(i+.15+Math.random()*.7)*seg;
+ ui.spin=true;document.getElementById("sp").disabled=true;
+ if(rm)w.style.transition="none";
+ w.style.transform="rotate("+deg+"deg)";
+ let last=-1;const tick=()=>{if(!ui.spin)return;const m=getComputedStyle(w).transform;if(m&&m!=="none"){const v=m.slice(7,-1).split(","),a=((Math.atan2(+v[1],+v[0])*180/Math.PI)%360+360)%360,k=Math.floor(((360-a)%360)/seg);if(last>=0&&k!==last){pt.classList.remove("tick");void pt.offsetWidth;pt.classList.add("tick");if(navigator.vibrate)navigator.vibrate(8)}last=k}requestAnimationFrame(tick)};
+ requestAnimationFrame(tick);
+ setTimeout(()=>{w.querySelectorAll(".seg").forEach((e,j)=>e.classList.add(j===i?"win":"dim"));setTimeout(()=>{ui.spin=false;ui.pick=ui.pool[i];render()},rm?200:1000)},rm?100:5100)};
 window.go=async st=>{const id=ui.pick.id;ui.t=ui.pick=null;await set("dares/"+id,{status:st})};
 window.spot=id=>add("claims",{pid:id,status:"pending",by:"dk",t:Date.now()});
 window.req=id=>set("relief/"+id,{requested:true});
