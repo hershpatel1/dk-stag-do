@@ -1,10 +1,10 @@
-<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"><title>DK's Stag Games - Crew</title></head><body><h1>STAG DO CREW</h1><div id="app"></div>
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"><title>DK's Stag Games - Crew</title></head><body><h1 data-coin="PLAYERS 2 TO 9">STAG DO CREW</h1><div id="app"></div>
 <script type="module">
-import{start,watch,add,esc,rulesBox,itin,board}from"./core.js";
+import{start,watch,add,esc,rulesBox,itin,board,bar,dareBoard}from"./core.js";
 let S=[],D=[],P=[],C=[];
 const render=()=>{const done=D.filter(d=>d.status==="done").length;
  const sp=P.length?`<div class="card"><h2>SPOTTED A RULE BREAK?</h2><div class="row">${P.map(p=>C.some(c=>c.pid===p.id&&c.status==="pending")?`<span class="small">${esc(p.nick||p.name)}: waiting</span>`:`<button class="btn" onclick="spot('${p.id}')">${esc(p.nick||p.name)}</button>`).join("")}</div></div>`:"";
- document.getElementById("app").innerHTML=rulesBox(S,true)+itin(S)+sp+board(P)+`<div class="card"><h2>DK'S DARES</h2><p>DK has done <b>${done}</b> of ${D.length} dares</p></div>`};
+ document.getElementById("app").innerHTML=rulesBox(S,true)+itin(S)+sp+board(P)+`<div class="card"><h2>DK'S DARES</h2>${bar(done,D.length)}<p>DK has done <b>${done}</b> of ${D.length} dares</p></div>`+dareBoard(D,false)};
 window.spot=id=>add("claims",{pid:id,status:"pending",by:"crew",t:Date.now()});
 start().then(ok=>{if(!ok)return;watch("stops",x=>{S=x;render()});watch("dares",x=>{D=x;render()});watch("people",x=>{P=x;render()});watch("claims",x=>{C=x;render()})});
 </script></body></html>
