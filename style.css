@@ -1,19 +1,38 @@
-:root{--ink:#1a1a1a;--red:#d7263d;--yel:#ffd23f;--blu:#2457c5;--bg:#e9ecf1}
+:root{--bg:#07071a;--panel:#10102e;--edge:#2d6cff;--ink:#f2f2ff;--mut:#9aa0d0;--red:#ff3b3b;--yel:#ffd23f;--grn:#3ddc84;--cyn:#34e0ff}
 *{box-sizing:border-box}
-body{margin:0 auto;padding:14px;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;max-width:640px}
-h1,h2,.px{font-family:"Press Start 2P",monospace;line-height:1.5;font-weight:400}
-h1{font-size:16px;margin:4px 0 14px}h2{font-size:11px;margin:0 0 10px}
-.card{background:#fff;border:4px solid var(--ink);box-shadow:6px 6px 0 var(--ink);padding:14px;margin:0 6px 20px 0}
-.big{font-family:"Press Start 2P",monospace;font-size:clamp(48px,22vw,96px);color:var(--red);white-space:nowrap;line-height:1.1}
-button,input,textarea{font:inherit;font-size:16px}
-.btn{min-height:48px;padding:8px 14px;border:4px solid var(--ink);background:var(--yel);font-family:"Press Start 2P",monospace;font-size:11px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
-.btn:active{transform:translate(3px,3px);box-shadow:none}.btn:disabled{opacity:.4}
-.btn.r{background:var(--red);color:#fff}.btn.b{background:var(--blu);color:#fff}.btn.g{background:#e3e3e3}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.grow{flex:1}
-ul{padding:0;margin:0;list-style:none}li{padding:8px 0;border-bottom:2px dashed #bbb}li:last-child{border:0}
-.done{text-decoration:line-through;color:#757575}.now{background:var(--yel);padding:8px;margin:0 -8px}
-.wheel{width:min(80vw,300px);margin:0 auto 10px;transition:transform 5s cubic-bezier(.1,.7,.1,1);will-change:transform}.wheel svg{display:block;width:100%;height:auto;overflow:visible}.seg.win{stroke-width:6}.seg.dim{opacity:.3;transition:opacity .3s}
-.ptr{text-align:center;font-size:30px;line-height:1;position:relative;z-index:2;margin-bottom:-14px;transform-origin:50% 40%}.ptr.tick{animation:tick .12s}@keyframes tick{0%{transform:rotate(0)}40%{transform:rotate(-20deg)}100%{transform:rotate(0)}}.pop{animation:pop .35s ease-out}@keyframes pop{0%{transform:scale(.85);opacity:0}100%{transform:scale(1);opacity:1}}
-.err{background:var(--red);color:#fff;padding:10px}.small{font-size:14px;color:#555}
-textarea{width:100%;min-height:120px}
-@media(prefers-reduced-motion:reduce){.wheel{transition:none}.pop,.ptr.tick{animation:none}}
+html{background:radial-gradient(#ffffff2a 1px,transparent 1.5px) 0 0/28px 28px,radial-gradient(#ffffff16 1px,transparent 1.5px) 14px 14px/28px 28px,var(--bg)}
+body{margin:0 auto;padding:14px 18px 48px;max-width:640px;min-height:100vh;color:var(--ink);font:22px/1.25 "VT323",monospace}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px)}
+h1,h2,.px,.btn,.rk{font-family:"Press Start 2P",monospace;font-weight:400}
+h1{font-size:15px;line-height:1.5;margin:0;color:var(--yel);text-shadow:3px 3px 0 var(--red),0 0 14px #ffd23f88}
+h2{font-size:11px;line-height:1.6;margin:0 0 12px;color:var(--cyn);text-shadow:0 0 8px #34e0ff88}
+.mq{margin:0 0 26px}.mqrow{gap:14px;padding:14px 0;flex-wrap:nowrap}
+.girder{height:18px;background:linear-gradient(135deg,transparent 0 42%,#7a1020 42% 58%,transparent 58%),linear-gradient(45deg,transparent 0 42%,#7a1020 42% 58%,transparent 58%),var(--red);background-size:18px 18px;border-top:3px solid #ff9a9a;border-bottom:3px solid #5a0a16}
+.spr{image-rendering:pixelated;display:block}.gor{width:64px;flex:none}
+.coin{font-family:"Press Start 2P",monospace;font-size:9px;color:var(--mut);margin-top:8px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.roll{position:relative;height:34px;overflow:hidden}.roll img{position:absolute;bottom:0;left:-40px;width:30px;animation:roll 7s linear infinite}
+@keyframes roll{to{left:100%;transform:rotate(900deg)}}
+.card{position:relative;background:var(--panel);margin:0 4px 28px;padding:16px;box-shadow:0 -4px 0 0 var(--edge),0 4px 0 0 var(--edge),-4px 0 0 0 var(--edge),4px 0 0 0 var(--edge),inset 0 0 0 2px #1c1c55}
+button,input,textarea{font:inherit;font-size:20px}
+.btn{min-height:50px;padding:10px 14px;border:0;color:#111;background:var(--yel);font-size:11px;line-height:1.3;cursor:pointer;margin:4px 0 8px;box-shadow:0 -4px 0 0 #000,0 4px 0 0 #000,-4px 0 0 0 #000,4px 0 0 0 #000,inset -4px -4px 0 0 #0004,inset 4px 4px 0 0 #fff6,0 8px 0 0 #000}
+.btn:active{transform:translateY(6px);box-shadow:0 -4px 0 0 #000,0 4px 0 0 #000,-4px 0 0 0 #000,4px 0 0 0 #000,inset -4px -4px 0 0 #0004,inset 4px 4px 0 0 #fff6}
+.btn:disabled{opacity:.4;filter:grayscale(.7)}
+.btn.r{background:var(--red);color:#fff}.btn.b{background:var(--edge);color:#fff}.btn.g{background:#565a96;color:#fff}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:center}.grow{flex:1}
+.big{font-family:"Press Start 2P",monospace;font-size:clamp(44px,20vw,88px);color:var(--yel);text-shadow:4px 4px 0 var(--red),0 0 20px #ffd23f66;white-space:nowrap;line-height:1.2}
+.px{color:var(--yel)}.rk{font-size:10px;color:var(--cyn);margin-right:10px}
+ul{padding:0;margin:0;list-style:none}li{padding:9px 0;border-bottom:3px dotted #2b2b66}li:last-child{border:0}
+a{color:var(--cyn)}summary{color:var(--cyn);cursor:pointer}
+.done{color:var(--mut);text-decoration:line-through}
+.now{background:var(--yel);color:#111;padding:8px;margin:0 -8px;text-shadow:none}.now a{color:#00308f}
+.small{font-size:19px;color:var(--mut)}.now .small{color:#333}
+.err{background:var(--red);color:#fff;padding:10px;font-family:"Press Start 2P",monospace;font-size:10px;line-height:1.6}
+.bar{display:flex;gap:3px;margin:4px 0 12px}.bar i{flex:1;height:16px;background:#1d1d4a}.bar i.on{background:var(--grn);box-shadow:0 0 6px var(--grn)}
+textarea{width:100%;min-height:120px;background:#05051a;color:var(--grn);border:4px solid var(--edge);font-size:18px}
+.wheel{width:min(80vw,300px);margin:0 auto 14px;transition:transform 5s cubic-bezier(.1,.7,.1,1);will-change:transform;filter:drop-shadow(0 0 12px #2d6cff88)}.wheel svg{display:block;width:100%;height:auto;overflow:visible}
+.seg.win{stroke-width:6}.seg.dim{opacity:.3;transition:opacity .3s}
+.ptr{text-align:center;font-size:30px;line-height:1;position:relative;z-index:2;margin-bottom:-14px;transform-origin:50% 40%;color:var(--yel);text-shadow:0 0 10px var(--yel)}
+.ptr.tick{animation:tick .12s}@keyframes tick{0%{transform:rotate(0)}40%{transform:rotate(-20deg)}100%{transform:rotate(0)}}
+.pop{animation:pop .35s ease-out}@keyframes pop{0%{transform:scale(.85);opacity:0}100%{transform:scale(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){.wheel{transition:none}.pop,.ptr.tick,.coin,.roll img{animation:none}}
