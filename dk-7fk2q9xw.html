@@ -13,7 +13,7 @@ function wheel(n,t){const p=PAL[t],seg=360/n;let s='<svg viewBox="-102 -102 204 
  return s+'<circle r="98" fill="none" stroke="#1a1a1a" stroke-width="5"/><circle r="12" fill="#1a1a1a"/><circle r="5" fill="#fff"/></svg>'}
 function render(){
  if(ui.spin)return;
- if(!G.gameOn){$.innerHTML=`<div class="card"><h2>PLEASE WAIT</h2><div class="row" style="justify-content:center"><img class="spr" alt="" style="width:120px" src="${gorUri}"></div><p><b>DK's stag games open on Saturday 12th December.</b></p><p>All games must be complete by 8pm or suffer the consequences.</p><p class="coin">INSERT COIN</p></div>`;return}
+ if(!G.gameOn){$.innerHTML=`<div class="card"><h2>PLEASE WAIT</h2><div class="row" style="justify-content:center"><img class="spr" alt="" style="width:120px" src="${gorUri}"></div><p><b>DK's stag games open on Saturday 12th December.</b></p><p>All games must be complete by 8pm or suffer the consequences.</p><button class="btn r" style="width:100%;margin-top:10px" onclick="coinPop()"><span class="coin" style="color:#fff;margin:0">INSERT COIN</span></button></div>`;return}
  const dk=P.find(p=>p.dk),c=cur(S),done=D.filter(d=>d.status==="done").length,left=D.length-done,
   pubs=S.filter(s=>s.dares&&!s.done).length,end=new Date();end.setHours(20,0,0,0);
  const m=Math.max(0,Math.round((end-new Date())/60000)),pend=D.find(d=>d.status==="started"||d.status==="refused");
@@ -30,6 +30,15 @@ function render(){
  const rl=R.filter(r=>r.available);
  if(rl.length)h+=`<div class="card"><h2>BUY RELIEF (-1 TOKEN EACH)</h2><div class="row">${rl.map(r=>r.requested?`<span class="small">${esc(r.name)}: waiting for approval</span>`:`<button class="btn" onclick="req('${r.id}')">${esc(r.name)}</button>`).join("")}</div></div>`;
  $.innerHTML=h+rulesBox(S)}
+window.coinPop=()=>{
+ if(document.getElementById("cpop"))return;
+ const d=document.createElement("div");
+ d.id="cpop";
+ d.style.cssText="position:fixed;inset:0;background:rgba(7,7,26,.85);display:grid;place-items:center;padding:18px;z-index:40";
+ d.innerHTML=`<div class="card pop" style="max-width:440px;width:100%;text-align:center;margin:0"><h2 style="color:var(--red);text-shadow:0 0 8px #ff3b3b88">ERROR 404: PATIENCE</h2><p style="font-size:26px;margin:16px 0 20px"><b>hahahaha fuck you and fuck your coin</b></p><button class="btn" onclick="document.getElementById('cpop').remove()">FAIR ENOUGH</button></div>`;
+ d.onclick=e=>{if(e.target===d)d.remove()};
+ document.body.appendChild(d);
+};
 window.tier=t=>{ui.t=t;ui.pool=D.filter(d=>d.tier===t&&d.status==="available");render()};
 window.back=()=>{ui.t=null;render()};
 window.spin=()=>{const n=ui.pool.length,i=Math.floor(Math.random()*n),seg=360/n,w=document.getElementById("wh"),pt=document.getElementById("pt"),rm=matchMedia("(prefers-reduced-motion:reduce)").matches,
