@@ -10,6 +10,11 @@ h2{font-size:11px;line-height:1.6;margin:0 0 12px;color:var(--cyn);text-shadow:0
 .girder{height:18px;background:linear-gradient(135deg,transparent 0 42%,#7a1020 42% 58%,transparent 58%),linear-gradient(45deg,transparent 0 42%,#7a1020 42% 58%,transparent 58%),var(--red);background-size:18px 18px;border-top:3px solid #ff9a9a;border-bottom:3px solid #5a0a16}
 .spr{image-rendering:pixelated;display:block}.gor{width:64px;flex:none}
 .coin{font-family:"Press Start 2P",monospace;font-size:9px;color:var(--mut);margin-top:8px;animation:blink 1s steps(2) infinite}
+.coinbtn{width:100%;margin-top:10px}.coinbtn .coin{color:#fff;margin:0}
+.modal{position:fixed;inset:0;background:rgba(7,7,26,.85);display:grid;place-items:center;padding:18px;z-index:40}
+.modal-box{max-width:440px;width:100%;text-align:center;margin:0}
+.modal-box h2{color:var(--red);text-shadow:0 0 8px #ff3b3b88}
+.modal-box p{font-size:26px;margin:16px 0 20px}
 @keyframes blink{50%{opacity:0}}
 .roll{position:relative;height:34px;overflow:hidden}.roll img{position:absolute;bottom:0;left:-40px;width:30px;animation:roll 7s linear infinite}
 @keyframes roll{to{left:100%;transform:rotate(900deg)}}
