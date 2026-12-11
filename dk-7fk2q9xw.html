@@ -16,7 +16,7 @@ function render(){
  if(!G.gameOn){$.innerHTML=`<div class="card"><h2>PLEASE WAIT</h2><div class="row" style="justify-content:center"><img class="spr" alt="" style="width:120px" src="${gorUri}"></div><p><b>DK's stag games open on Saturday 12th December.</b></p><p>All games must be complete by 8pm or suffer the consequences.</p><button class="btn r coinbtn" onclick="coinPop()"><span class="coin">INSERT COIN</span></button></div>`;return}
  const dk=P.find(p=>p.dk),c=cur(S),done=D.filter(d=>d.status==="done").length,left=D.length-done,
   pubs=S.filter(s=>s.dares&&!s.done).length,end=new Date();end.setHours(20,0,0,0);
- const m=Math.max(0,Math.round((end-new Date())/60000));
+ const m=Math.max(0,Math.round((end-new Date())/60000)),pend=D.find(d=>d.status==="started"||d.status==="refused");
  let h=`<div class="card"><h2>YOUR TOKENS</h2><div class="big">${dk?pad(dk.tokens):"---"}</div><p class="small">Every token left at Tequila Mockingbird is a shot.</p></div>
  <div class="card"><h2>DARES ${done}/${D.length}</h2>${bar(done,D.length)}<p><b>${left}</b> dares left across <b>${pubs}</b> pubs${pubs?" (about "+(left/pubs).toFixed(1)+" a pub)":""}. ${Math.floor(m/60)}h ${m%60}m until the 8pm deadline.</p></div>`;
  if(ui.pick)h+=`<div class="card pop"><h2>${ui.pick.tier.toUpperCase()}</h2><p><b>${esc(ui.pick.text)}</b></p><div class="row"><button class="btn r" onclick="go('started')">ACCEPT</button></div></div>`;
@@ -29,4 +29,20 @@ function render(){
  if(pc.length)h+=`<div class="card"><h2>SPOTTED A RULE BREAK?</h2><div class="row">${pc.map(p=>C.some(c=>c.pid===p.id&&c.status==="pending")?`<span class="small">${esc(p.nick||p.name)}: waiting</span>`:`<button class="btn" onclick="spot('${p.id}')">${esc(p.nick||p.name)}</button>`).join("")}</div></div>`;
  const rl=R.filter(r=>r.available);
  if(rl.length)h+=`<div class="card"><h2>BUY RELIEF (-1 TOKEN EACH)</h2><div class="row">${rl.map(r=>r.requested?`<span class="small">${esc(r.name)}: waiting for approval</span>`:`<button class="btn" onclick="req('${r.id}')">${esc(r.name)}</button>`).join("")}</div></div>`;
- $.innerHTML=h+rulesBox(S
+ $.innerHTML=h+rulesBox(S)}
+window.coinPop=()=>{if(document.getElementById("cpop"))return;const d=document.createElement("div");d.id="cpop";d.className="modal";d.innerHTML=`<div class="card pop modal-box"><h2>ERROR 404: PATIENCE</h2><p><b>hahahaha fuck you and fuck your coin</b></p><button class="btn" onclick="document.getElementById('cpop').remove()">FAIR ENOUGH</button></div>`;d.onclick=e=>{if(e.target===d)d.remove()};document.body.appendChild(d)};
+window.tier=t=>{ui.t=t;ui.pool=D.filter(d=>d.tier===t&&d.status==="available");render()};
+window.back=()=>{ui.t=null;render()};
+window.spin=()=>{const n=ui.pool.length,i=Math.floor(Math.random()*n),seg=360/n,w=document.getElementById("wh"),pt=document.getElementById("pt"),rm=matchMedia("(prefers-reduced-motion:reduce)").matches,
+ deg=2160+360-(i+.15+Math.random()*.7)*seg;
+ ui.spin=true;document.getElementById("sp").disabled=true;
+ if(rm)w.style.transition="none";
+ w.style.transform="rotate("+deg+"deg)";
+ let last=-1;const tick=()=>{if(!ui.spin)return;const m=getComputedStyle(w).transform;if(m&&m!=="none"){const v=m.slice(7,-1).split(","),a=((Math.atan2(+v[1],+v[0])*180/Math.PI)%360+360)%360,k=Math.floor(((360-a)%360)/seg);if(last>=0&&k!==last){pt.classList.remove("tick");void pt.offsetWidth;pt.classList.add("tick");if(navigator.vibrate)navigator.vibrate(8)}last=k}requestAnimationFrame(tick)};
+ requestAnimationFrame(tick);
+ setTimeout(()=>{w.querySelectorAll(".seg").forEach((e,j)=>e.classList.add(j===i?"win":"dim"));setTimeout(()=>{ui.spin=false;ui.pick=ui.pool[i];render()},rm?200:1000)},rm?100:5100)};
+window.go=async st=>{const id=ui.pick.id;ui.t=ui.pick=null;await set("dares/"+id,{status:st})};
+window.spot=id=>add("claims",{pid:id,status:"pending",by:"dk",t:Date.now()});
+window.req=id=>set("relief/"+id,{requested:true});
+start().then(ok=>{if(!ok)return;watch("stops",x=>{S=x;render()});watch("dares",x=>{D=x;render()});watch("people",x=>{P=x;render()});watch("relief",x=>{R=x;render()});watch("settings",x=>{G=x.find(y=>y.id==="game")||{};render()});watch("claims",x=>{C=x;render()});setInterval(render,30000)});
+</script></body></html>
